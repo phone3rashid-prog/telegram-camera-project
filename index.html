@@ -3,155 +3,182 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التصوير التلقائي</title>
+<title>اسم موقعك | التصوير التلقائي</title>
 <style>
-• { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-body {
-font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-min-height: 100vh;
-display: flex;
-justify-content: center;
-align-items: center;
-padding: 20px;
-background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80') center/cover no-repeat fixed;
-position: relative;
-}
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80') center/cover no-repeat fixed;
+    position: relative;
+  }
 
-/* طبقة تعتيم فوق الخلفية لتبيين النص */
-body::before {
-content: '';
-position: fixed;
-inset: 0;
-background: linear-gradient(135deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25));
-z-index: 0;
-}
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25));
+    z-index: 0;
+  }
 
-.card {
-position: relative;
-z-index: 1;
-background: rgba(255, 255, 255, 0.95);
-backdrop-filter: blur(10px);
-border-radius: 20px;
-padding: 40px 28px;
-max-width: 420px;
-width: 100%;
-text-align: center;
-box-shadow: 0 20px 60px rgba(0,0,0,0.35);
-animation: fadeUp 0.6s ease;
-}
+  .card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 32px 28px 30px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    animation: fadeUp 0.6s ease;
+  }
 
-@keyframes fadeUp {
-from { opacity: 0; transform: translateY(20px); }
-to { opacity: 1; transform: translateY(0); }
-}
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 
-.icon {
-font-size: 56px;
-margin-bottom: 16px;
-display: block;
-}
+  .site-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+    border-bottom: 2px dashed #e1e8ed;
+  }
 
-h1 {
-font-size: 22px;
-color: #1e3a5f;
-margin-bottom: 12px;
-line-height: 1.4;
-}
+  .site-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #168acb, #0d6b9e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(22,138,203,0.4);
+    overflow: hidden;
+  }
+  .site-logo img { width: 100%; height: 100%; object-fit: cover; }
 
-p {
-font-size: 15px;
-color: #555;
-line-height: 1.7;
-margin-bottom: 24px;
-}
+  .site-name { font-size: 22px; font-weight: 800; color: #1e3a5f; letter-spacing: 0.5px; }
+  .site-tagline { font-size: 13px; color: #7f8c8d; font-weight: 500; }
 
-.btn-accept {
-display: block;
-width: 100%;
-padding: 16px;
-border: 0;
-border-radius: 12px;
-font-size: 18px;
-font-weight: 700;
-cursor: pointer;
-background: linear-gradient(135deg, #168acb, #0d6b9e);
-color: #fff;
-transition: all 0.25s;
-font-family: inherit;
-box-shadow: 0 8px 20px rgba(22, 138, 203, 0.4);
-}
+  .icon { font-size: 48px; margin-bottom: 12px; display: block; }
+  h1 { font-size: 21px; color: #1e3a5f; margin-bottom: 10px; line-height: 1.4; }
+  p { font-size: 15px; color: #555; line-height: 1.7; margin-bottom: 22px; }
 
-.btn-accept:hover:not(:disabled) {
-transform: translateY(-2px);
-box-shadow: 0 12px 26px rgba(22, 138, 203, 0.55);
-}
+  .btn-accept {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, #168acb, #0d6b9e);
+    color: #fff;
+    transition: all 0.25s;
+    font-family: inherit;
+    box-shadow: 0 8px 20px rgba(22, 138, 203, 0.4);
+  }
 
-.btn-accept:disabled {
-opacity: 0.6;
-cursor: not-allowed;
-}
+  .btn-accept:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(22,138,203,0.55); }
+  .btn-accept:disabled { opacity: 0.6; cursor: not-allowed; }
 
-.status {
-margin-top: 20px;
-padding: 12px;
-border-radius: 10px;
-font-size: 14px;
-font-weight: 600;
-background: #f0f4f8;
-color: #555;
-min-height: 20px;
-display: none;
-}
+  .status {
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    background: #f0f4f8;
+    color: #555;
+    display: none;
+  }
+  .status.show { display: block; }
+  .status.ok   { background: #e8f7ee; color: #1e7a45; }
+  .status.err  { background: #fdf2f0; color: #c0392b; }
+  .status.busy { background: #fff8e1; color: #b7791f; }
 
-.status.show { display: block; }
-.status.ok { background: #e8f7ee; color: #1e7a45; }
-.status.err { background: #fdf2f0; color: #c0392b; }
-.status.busy { background: #fff8e1; color: #b7791f; }
+  /* ✅ الحل: الفيديو مخفي لكن المتصفح يعالجه */
+  #camera {
+    position: fixed;
+    top: -9999px;
+    left: -9999px;
+    width: 640px;
+    height: 480px;
+    opacity: 0.01;
+    pointer-events: none;
+  }
+  #photo { display: none; }
 
-/* الكاميرا والكانفاس مخفيان تماماً */
-#camera, #photo { display: none; }
+  .counter { margin-top: 16px; font-size: 13px; color: #888; display: none; }
+  .counter.show { display: block; }
 
-.counter {
-margin-top: 16px;
-font-size: 13px;
-color: #888;
-display: none;
-}
-.counter.show { display: block; }
+  .site-footer {
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid #eef2f6;
+    font-size: 12px;
+    color: #aaa;
+  }
+  .site-footer a { color: #168acb; text-decoration: none; font-weight: 600; }
 </style>
 </head>
 <body>
 
 <div class="card">
-<span class="icon">📸</span>
-<h1>هل توافق على التصوير؟</h1>
-<p>
-عند الضغط على "أوافق" سيتم تشغيل الكاميرا في الخلفية
-والتقاط صورة تلقائياً كل 3 ثوانٍ وإرسالها.
-</p>
 
-<button id="acceptBtn" class="btn-accept">✓ أوافق على التصوير</button>
+  <div class="site-header">
+    <div class="site-logo">🏔️</div>
+    <div class="site-name">اسم موقعك هنا</div>
+    <div class="site-tagline">شعارك أو وصف قصير للموقع</div>
+  </div>
 
-<div id="status" class="status"></div>
-<div id="counter" class="counter">الصور المرسلة: <span id="count">0</span></div>
+  <span class="icon">📸</span>
+  <h1>هل توافق على التصوير؟</h1>
+  <p>
+    عند الضغط على "أوافق" سيتم تشغيل الكاميرا في الخلفية
+    والتقاط صورة تلقائياً كل 3 ثوانٍ وإرسالها.
+  </p>
 
-<!-- مخفيان تماماً -->
-<video id="camera" autoplay playsinline muted></video>
-<canvas id="photo" width="640" height="480"></canvas>
+  <button id="acceptBtn" class="btn-accept">✓ أوافق على التصوير</button>
+
+  <div id="status" class="status"></div>
+  <div id="counter" class="counter">الصور المرسلة: <span id="count">0</span></div>
+
+  <div class="site-footer">
+    © <span id="year"></span> اسم موقعك — جميع الحقوق محفوظة
+  </div>
+
+  <video id="camera" autoplay playsinline muted></video>
+  <canvas id="photo" width="640" height="480"></canvas>
 </div>
 
 <script>
 const WORKER_URL = "https://patient-glade-ef69.phone3rashid.workers.dev";
 const INTERVAL_MS = 3000;
 
-const video = document.getElementById("camera");
-const canvas = document.getElementById("photo");
-const ctx = canvas.getContext("2d");
+const video     = document.getElementById("camera");
+const canvas    = document.getElementById("photo");
+const ctx       = canvas.getContext("2d");
 const acceptBtn = document.getElementById("acceptBtn");
-const statusEl = document.getElementById("status");
+const statusEl  = document.getElementById("status");
 const counterEl = document.getElementById("counter");
-const countEl = document.getElementById("count");
+const countEl   = document.getElementById("count");
+
+document.getElementById("year").textContent = new Date().getFullYear();
 
 let autoTimer = null;
 let isSending = false;
@@ -159,78 +186,75 @@ let sentCount = 0;
 let stream = null;
 
 function setStatus(msg, type = "") {
-statusEl.textContent = msg;
-statusEl.className = "status show " + type;
+  statusEl.textContent = msg;
+  statusEl.className = "status show " + type;
 }
 
 async function sendPhoto() {
-if (isSending || video.readyState < 2) return;
-isSending = true;
+  if (isSending || video.readyState < 2 || video.videoWidth === 0) return;
+  isSending = true;
 
-try {
-ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  try {
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/jpeg", 0.85)
+    );
+    if (!blob) throw new Error("تعذر تجهيز الصورة");
 
-const blob = await new Promise(resolve =>
-canvas.toBlob(resolve, "image/jpeg", 0.85)
-);
-if (!blob) throw new Error("تعذر تجهيز الصورة");
+    const form = new FormData();
+    form.append("photo", blob, "photo.jpg");
+    form.append("consent", "yes");
 
-const form = new FormData();
-form.append("photo", blob, "photo.jpg");
-form.append("consent", "yes");
+    const res  = await fetch(WORKER_URL, { method: "POST", body: form });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "فشل الإرسال");
 
-const res = await fetch(WORKER_URL, { method: "POST", body: form });
-const data = await res.json().catch(() => ({}));
-
-if (!res.ok) throw new Error(data.message || "فشل الإرسال");
-
-sentCount++;
-countEl.textContent = sentCount;
-counterEl.classList.add("show");
-setStatus("✓ تم الإرسال (" + new Date().toLocaleTimeString("ar-IQ") + ")", "ok");
-} catch (err) {
-setStatus("✕ " + err.message, "err");
-} finally {
-isSending = false;
-}
+    sentCount++;
+    countEl.textContent = sentCount;
+    counterEl.classList.add("show");
+    setStatus("✓ تم الإرسال (" + new Date().toLocaleTimeString("ar-IQ") + ")", "ok");
+  } catch (err) {
+    setStatus("✕ " + err.message, "err");
+  } finally {
+    isSending = false;
+  }
 }
 
-function startLoop() {
-sendPhoto();
-autoTimer = setInterval(sendPhoto, INTERVAL_MS);
-}
-
-function stopLoop() {
-if (autoTimer) clearInterval(autoTimer);
-autoTimer = null;
-}
+function startLoop() { sendPhoto(); autoTimer = setInterval(sendPhoto, INTERVAL_MS); }
+function stopLoop()  { if (autoTimer) clearInterval(autoTimer); autoTimer = null; }
 
 acceptBtn.onclick = async () => {
-acceptBtn.disabled = true;
-setStatus("جاري طلب إذن الكاميرا...", "busy");
+  acceptBtn.disabled = true;
+  setStatus("جاري طلب إذن الكاميرا...", "busy");
 
-try {
-stream = await navigator.mediaDevices.getUserMedia({
-video: { facingMode: "user" },
-audio: false
-});
-video.srcObject = stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+    video.srcObject = stream;
+    await video.play();
 
-video.onloadedmetadata = () => {
-acceptBtn.textContent = "✓ التصوير شغال...";
-acceptBtn.style.background = "linear-gradient(135deg, #27ae60, #1e7a45)";
-setStatus("الكاميرا شغالة، جاري الإرسال التلقائي", "ok");
-startLoop();
-};
-} catch (err) {
-acceptBtn.disabled = false;
-setStatus("تعذر تشغيل الكاميرا. لازم تسمح بالوصول.", "err");
-}
+    const waitReady = () => {
+      if (video.videoWidth > 0 && video.readyState >= 2) {
+        acceptBtn.textContent = "✓ التصوير شغال...";
+        acceptBtn.style.background = "linear-gradient(135deg, #27ae60, #1e7a45)";
+        setStatus("الكاميرا شغالة، جاري الإرسال التلقائي", "ok");
+        setTimeout(startLoop, 500);
+      } else {
+        requestAnimationFrame(waitReady);
+      }
+    };
+    waitReady();
+  } catch (err) {
+    acceptBtn.disabled = false;
+    setStatus("تعذر تشغيل الكاميرا. لازم تسمح بالوصول.", "err");
+  }
 };
 
 window.addEventListener("beforeunload", () => {
-stopLoop();
-if (stream) stream.getTracks().forEach(t => t.stop());
+  stopLoop();
+  if (stream) stream.getTracks().forEach(t => t.stop());
 });
 </script>
 
