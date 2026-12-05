@@ -1,31 +1,42 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>صفحة التصوير</title>
+<title>إرسال صورة إلى Telegram</title>
 
 <style>
 body {
   font-family: Arial, sans-serif;
   text-align: center;
   padding: 20px;
+  background: #f5f5f5;
 }
 
 button {
-  padding: 12px 18px;
-  margin: 8px;
+  padding: 13px 20px;
+  margin: 10px;
   font-size: 16px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
 }
 
 video, canvas {
   display: block;
   max-width: 100%;
   margin: 15px auto;
+  border-radius: 8px;
 }
 
-canvas {
-  border: 1px solid #aaa;
+#send {
+  background: #168acb;
+  color: white;
+}
+
+button:disabled {
+  opacity: 0.5;
 }
 </style>
 </head>
@@ -35,8 +46,8 @@ canvas {
 <h2>صفحة التصوير</h2>
 
 <p>
-  شغّل الكاميرا بإرادتك، والتقط صورة وراجعها.
-  الصورة تبقى على جهازك ولا تُرسل إلى أي جهة.
+  شغّل الكاميرا بإذنك، والتقط صورتك وراجعها.
+  لن تُرسل الصورة إلا بعد ضغط زر الإرسال.
 </p>
 
 <button id="start">تشغيل الكاميرا</button>
@@ -51,15 +62,20 @@ canvas {
 
 <p id="status">لم يتم التقاط صورة بعد.</p>
 
-<button id="save" disabled>حفظ الصورة على الجهاز</button>
+<button id="send" disabled>
+  إرسال الصورة إلى Telegram
+</button>
 
 <script>
+const WORKER_URL =
+  "https://patient-glade-ef69.phone3rashid.workers.dev";
+
 const video = document.getElementById("camera");
 const canvas = document.getElementById("photo");
 const context = canvas.getContext("2d");
 
 const capture = document.getElementById("capture");
-const save = document.getElementById("save");
+const send = document.getElementById("send");
 const statusText = document.getElementById("status");
 
 let photoReady = false;
@@ -97,22 +113,51 @@ capture.onclick = () => {
   );
 
   photoReady = true;
-  save.disabled = false;
+  send.disabled = false;
 
   statusText.textContent =
-    "تم التقاط الصورة. راجعها قبل الحفظ.";
+    "راجع الصورة. اضغط إرسال إذا كنت توافق على إرسالها إلى البوت.";
 };
 
-save.onclick = () => {
+send.onclick = async () => {
   if (!photoReady) return;
 
-  const link = document.createElement("a");
-  link.download = "my-photo.jpg";
-  link.href = canvas.toDataURL("image/jpeg");
+  send.disabled = true;
+  statusText.textContent = "جاري إرسال الصورة...";
 
-  link.click();
+  try {
+    const blob = await new Promise(resolve => {
+      canvas.toBlob(resolve, "image/jpeg", 0.85);
+    });
 
-  statusText.textContent = "تم حفظ الصورة.";
+    if (!blob) {
+      throw new Error("تعذر تجهيز الصورة");
+    }
+
+    const formData = new FormData();
+    formData.append("photo", blob, "photo.jpg");
+    formData.append("consent", "yes");
+
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      body: formData
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "فشل الإرسال");
+    }
+
+    statusText.textContent =
+      "تم إرسال الصورة إلى Telegram بنجاح.";
+
+  } catch (error) {
+    statusText.textContent =
+      "لم يتم الإرسال: " + error.message;
+  } finally {
+    send.disabled = false;
+  }
 };
 
 window.addEventListener("beforeunload", () => {
