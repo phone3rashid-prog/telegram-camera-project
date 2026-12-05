@@ -4,30 +4,39 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>صفحة التصوير</title>
+
 <style>
 body {
   font-family: Arial, sans-serif;
   text-align: center;
   padding: 20px;
 }
+
 button {
   padding: 12px 18px;
   margin: 8px;
   font-size: 16px;
 }
+
 video, canvas {
   display: block;
   max-width: 100%;
   margin: 15px auto;
 }
+
+canvas {
+  border: 1px solid #aaa;
+}
 </style>
 </head>
+
 <body>
 
 <h2>صفحة التصوير</h2>
+
 <p>
-  وافق على استخدام الكاميرا إذا كنت تريد التقاط صورة.
-  ستظهر الصورة للمعاينة، ولن تُرسل إلا بعد ضغط زر الإرسال.
+  شغّل الكاميرا بإرادتك، والتقط صورة وراجعها.
+  الصورة تبقى على جهازك ولا تُرسل إلى أي جهة.
 </p>
 
 <button id="start">تشغيل الكاميرا</button>
@@ -37,20 +46,20 @@ video, canvas {
 <button id="capture" disabled>التقاط صورة</button>
 
 <h3>معاينة الصورة</h3>
+
 <canvas id="photo" width="640" height="480"></canvas>
 
 <p id="status">لم يتم التقاط صورة بعد.</p>
 
-<button id="send" disabled>
-  إرسال الصورة إلى Telegram
-</button>
+<button id="save" disabled>حفظ الصورة على الجهاز</button>
 
 <script>
 const video = document.getElementById("camera");
 const canvas = document.getElementById("photo");
 const context = canvas.getContext("2d");
+
 const capture = document.getElementById("capture");
-const send = document.getElementById("send");
+const save = document.getElementById("save");
 const statusText = document.getElementById("status");
 
 let photoReady = false;
@@ -65,6 +74,7 @@ document.getElementById("start").onclick = async () => {
 
     video.srcObject = stream;
     capture.disabled = false;
+
     statusText.textContent = "الكاميرا تعمل.";
   } catch (error) {
     statusText.textContent =
@@ -79,20 +89,30 @@ capture.onclick = () => {
   }
 
   context.drawImage(
-    video, 0, 0, canvas.width, canvas.height
+    video,
+    0,
+    0,
+    canvas.width,
+    canvas.height
   );
 
   photoReady = true;
-  send.disabled = false;
+  save.disabled = false;
+
   statusText.textContent =
-    "تم التقاط الصورة. راجعها قبل الإرسال.";
+    "تم التقاط الصورة. راجعها قبل الحفظ.";
 };
 
-send.onclick = () => {
+save.onclick = () => {
   if (!photoReady) return;
 
-  statusText.textContent =
-    "الإرسال غير مفعّل بعد. نحتاج إعداد الخادم الآمن أولاً.";
+  const link = document.createElement("a");
+  link.download = "my-photo.jpg";
+  link.href = canvas.toDataURL("image/jpeg");
+
+  link.click();
+
+  statusText.textContent = "تم حفظ الصورة.";
 };
 
 window.addEventListener("beforeunload", () => {
