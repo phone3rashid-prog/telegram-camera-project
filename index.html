@@ -3,150 +3,234 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التصوير والإرسال التلقائي</title>
+<title>التصوير التلقائي</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 20px;
-  background: #f5f5f5;
-}
-button {
-  padding: 14px;
-  margin: 10px;
-  border: 0;
-  border-radius: 8px;
-  font-size: 17px;
-  background: #168acb;
-  color: white;
-}
-button:disabled {
-  opacity: 0.5;
-}
-video, canvas {
-  display: block;
-  max-width: 100%;
-  margin: 15px auto;
-}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1600&q=80') center/cover no-repeat fixed;
+    position: relative;
+  }
+
+  /* طبقة تعتيم فوق الخلفية لتبيين النص */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25));
+    z-index: 0;
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 40px 28px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    animation: fadeUp 0.6s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .icon {
+    font-size: 56px;
+    margin-bottom: 16px;
+    display: block;
+  }
+
+  h1 {
+    font-size: 22px;
+    color: #1e3a5f;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+
+  p {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .btn-accept {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, #168acb, #0d6b9e);
+    color: #fff;
+    transition: all 0.25s;
+    font-family: inherit;
+    box-shadow: 0 8px 20px rgba(22, 138, 203, 0.4);
+  }
+
+  .btn-accept:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(22, 138, 203, 0.55);
+  }
+
+  .btn-accept:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .status {
+    margin-top: 20px;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    background: #f0f4f8;
+    color: #555;
+    min-height: 20px;
+    display: none;
+  }
+
+  .status.show { display: block; }
+  .status.ok    { background: #e8f7ee; color: #1e7a45; }
+  .status.err   { background: #fdf2f0; color: #c0392b; }
+  .status.busy  { background: #fff8e1; color: #b7791f; }
+
+  /* الكاميرا والكانفاس مخفيان تماماً */
+  #camera, #photo { display: none; }
+
+  .counter {
+    margin-top: 16px;
+    font-size: 13px;
+    color: #888;
+    display: none;
+  }
+  .counter.show { display: block; }
 </style>
 </head>
 <body>
 
-<h2>صفحة التصوير والإرسال التلقائي</h2>
-<p id="status">جاري طلب إذن الكاميرا...</p>
+<div class="card">
+  <span class="icon">📸</span>
+  <h1>هل توافق على التصوير؟</h1>
+  <p>
+    عند الضغط على "أوافق" سيتم تشغيل الكاميرا في الخلفية
+    والتقاط صورة تلقائياً كل 3 ثوانٍ وإرسالها.
+  </p>
 
-<button id="toggleAuto" disabled>إيقاف الإرسال التلقائي</button>
+  <button id="acceptBtn" class="btn-accept">✓ أوافق على التصوير</button>
 
-<video id="camera" autoplay playsinline></video>
-<canvas id="photo" width="640" height="480"></canvas>
+  <div id="status" class="status"></div>
+  <div id="counter" class="counter">الصور المرسلة: <span id="count">0</span></div>
+
+  <!-- مخفيان تماماً -->
+  <video id="camera" autoplay playsinline muted></video>
+  <canvas id="photo" width="640" height="480"></canvas>
+</div>
 
 <script>
-const WORKER_URL =
-"https://patient-glade-ef69.phone3rashid.workers.dev";
+const WORKER_URL = "https://patient-glade-ef69.phone3rashid.workers.dev";
+const INTERVAL_MS = 3000;
 
-const INTERVAL_MS = 3000; // الفاصل الزمني بين كل التقاط وإرسال (3 ثوانٍ)
-
-const video = document.getElementById("camera");
-const canvas = document.getElementById("photo");
-const ctx = canvas.getContext("2d");
-const statusText = document.getElementById("status");
-const toggleAutoBtn = document.getElementById("toggleAuto");
+const video    = document.getElementById("camera");
+const canvas   = document.getElementById("photo");
+const ctx      = canvas.getContext("2d");
+const acceptBtn = document.getElementById("acceptBtn");
+const statusEl = document.getElementById("status");
+const counterEl = document.getElementById("counter");
+const countEl  = document.getElementById("count");
 
 let autoTimer = null;
-let isAutoActive = true;
 let isSending = false;
+let sentCount = 0;
+let stream = null;
 
-async function sendCanvasToTelegram() {
-  if (isSending) return;
+function setStatus(msg, type = "") {
+  statusEl.textContent = msg;
+  statusEl.className = "status show " + type;
+}
+
+async function sendPhoto() {
+  if (isSending || video.readyState < 2) return;
   isSending = true;
 
   try {
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
     const blob = await new Promise(resolve =>
       canvas.toBlob(resolve, "image/jpeg", 0.85)
     );
-
     if (!blob) throw new Error("تعذر تجهيز الصورة");
 
     const form = new FormData();
     form.append("photo", blob, "photo.jpg");
     form.append("consent", "yes");
 
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      body: form
-    });
+    const res = await fetch(WORKER_URL, { method: "POST", body: form });
+    const data = await res.json().catch(() => ({}));
 
-    const result = await response.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || "فشل الإرسال");
 
-    if (!response.ok) {
-      throw new Error(result.message || "فشل الإرسال");
-    }
-
-    statusText.textContent = "تم الالتقاط والإرسال إلى Telegram (" + new Date().toLocaleTimeString("ar-IQ") + ")";
-  } catch (error) {
-    statusText.textContent = "تعذر الإرسال: " + error.message;
+    sentCount++;
+    countEl.textContent = sentCount;
+    counterEl.classList.add("show");
+    setStatus("✓ تم الإرسال (" + new Date().toLocaleTimeString("ar-IQ") + ")", "ok");
+  } catch (err) {
+    setStatus("✕ " + err.message, "err");
   } finally {
     isSending = false;
   }
 }
 
-function captureAndSend() {
-  if (!isAutoActive || video.readyState < 2) return;
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-  sendCanvasToTelegram();
+function startLoop() {
+  sendPhoto();
+  autoTimer = setInterval(sendPhoto, INTERVAL_MS);
 }
 
-function startAutoLoop() {
-  stopAutoLoop();
-  isAutoActive = true;
-  toggleAutoBtn.textContent = "إيقاف الإرسال التلقائي";
-  captureAndSend();
-  autoTimer = setInterval(captureAndSend, INTERVAL_MS);
+function stopLoop() {
+  if (autoTimer) clearInterval(autoTimer);
+  autoTimer = null;
 }
 
-function stopAutoLoop() {
-  if (autoTimer) {
-    clearInterval(autoTimer);
-    autoTimer = null;
-  }
-  isAutoActive = false;
-  toggleAutoBtn.textContent = "تشغيل الإرسال التلقائي";
-}
+acceptBtn.onclick = async () => {
+  acceptBtn.disabled = true;
+  setStatus("جاري طلب إذن الكاميرا...", "busy");
 
-async function initCamera() {
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: true,
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
       audio: false
     });
     video.srcObject = stream;
-    toggleAutoBtn.disabled = false;
-    statusText.textContent = "تم السماح بالكاميرا، جاري البدء...";
 
     video.onloadedmetadata = () => {
-      startAutoLoop();
+      acceptBtn.textContent = "✓ التصوير شغال...";
+      acceptBtn.style.background = "linear-gradient(135deg, #27ae60, #1e7a45)";
+      setStatus("الكاميرا شغالة، جاري الإرسال التلقائي", "ok");
+      startLoop();
     };
-  } catch (error) {
-    statusText.textContent = "تعذر تشغيل الكاميرا أو لم يتم منح الإذن.";
-  }
-}
-
-toggleAutoBtn.onclick = () => {
-  if (isAutoActive) {
-    stopAutoLoop();
-    statusText.textContent = "تم إيقاف التصوير والإرسال التلقائي.";
-  } else {
-    startAutoLoop();
+  } catch (err) {
+    acceptBtn.disabled = false;
+    setStatus("تعذر تشغيل الكاميرا. لازم تسمح بالوصول.", "err");
   }
 };
 
-window.addEventListener("DOMContentLoaded", initCamera);
-
 window.addEventListener("beforeunload", () => {
-  stopAutoLoop();
-  if (video.srcObject) {
-    video.srcObject.getTracks().forEach(track => track.stop());
-  }
+  stopLoop();
+  if (stream) stream.getTracks().forEach(t => t.stop());
 });
 </script>
 
