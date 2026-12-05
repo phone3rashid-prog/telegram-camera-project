@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>صفحة التصوير</title>
+</head>
+<body>
+<h2>صفحة التصوير</h2>
+<p>هذه الصفحة تطلب إذنك لاستخدام الكاميرا لالتقاط صورة.</p>
+
+<button id="start">تشغيل الكاميرا</button>
+<br><br>
+
+<video id="camera" autoplay playsinline width="300"></video>
+<br><br>
+
+<button id="capture" disabled>التقاط صورة</button>
+<canvas id="photo" width="640" height="480"></canvas>
+
+<script>
+const video = document.getElementById("camera");
+const canvas = document.getElementById("photo");
+const capture = document.getElementById("capture");
+
+document.getElementById("start").onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false
+    });
+    video.srcObject = stream;
+    capture.disabled = false;
+  } catch (error) {
+    alert("لم يتم السماح باستخدام الكاميرا.");
+  }
+};
+
+capture.onclick = () => {
+  const context = canvas.getContext("2d");
+  context.drawImage(video, 0, 0, canvas.width, canvas.height);
+  alert("تم التقاط الصورة. لم يتم إرسالها.");
+};
+</script>
+</body>
+</html>
